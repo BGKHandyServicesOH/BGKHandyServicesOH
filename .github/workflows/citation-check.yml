@@ -1,0 +1,38 @@
+name: Citation inventory check
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify-citations:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Verify canonical and saved citation data
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          required_strings=(
+            "BGK Handy Services"
+            "567-284-8733"
+            "419-326-5908"
+            "https://bgkhandyservices.com"
+            "Waynesfield, Ohio"
+            "https://www.a-zbusinessfinder.com/business-directory/Bgk-Handy-Services-Waynesfield-Ohio-USA/33280896/"
+          )
+
+          for value in "${required_strings[@]}"; do
+            grep -Fq "$value" README.md
+          done
+
+          echo "Verified canonical information and saved citation URLs."
